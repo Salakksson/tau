@@ -1,8 +1,7 @@
 #ifndef LEX_H_
 #define LEX_H_
 
-#include <stdlib.h>
-#include <stdbool.h>
+#include <string>
 
 typedef enum token_kind
 {
@@ -25,7 +24,7 @@ typedef struct location
 	int col;
 } location;
 
-typedef struct token
+struct Token
 {
 	token_kind kind;
 	union {
@@ -33,11 +32,13 @@ typedef struct token
 		double number;
 	};
 	location loc;
-} token;
+
+	std::string view();
+};
 
 #define TOKEN(KIND, ...) ((token){.kind = TOK_##KIND ,##__VA_ARGS__})
 
-typedef struct lexer
+struct Lexer
 {
 	const char* source;
 
@@ -48,13 +49,10 @@ typedef struct lexer
 	location loc;
 
 	bool err;
-} lexer;
 
-char* view_token(token tok);
-
-lexer lexer_create(const char* source);
-
-token lexer_get_token(lexer* lex);
-token lexer_peek_token(lexer* lex);
+	Lexer(const char* source);
+	Token get_token();
+	Token peek_token();
+};
 
 #endif

@@ -1,7 +1,5 @@
 #include "lex.h"
 
-#include "da.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -10,7 +8,7 @@
 // all puncts with special meaning
 #define RESERVED_PUNCTS ";\"[]{}()#"
 
-static void lexer_throw(lexer* lex, const char* fmt, ...)
+static void lexer_throw(Lexer* lex, const char* fmt, ...)
 {
 	lex->err = true;
 	va_list args;
@@ -25,7 +23,7 @@ static void lexer_throw(lexer* lex, const char* fmt, ...)
 	va_end(args);
 }
 
-static void lexer_increment_ptr(lexer* lex)
+static void lexer_increment_ptr(Lexer* lex)
 {
 	if (lex->ptr <= lex->sz &&
 	    lex->buffer[lex->ptr] == '\n')
@@ -39,12 +37,12 @@ static void lexer_increment_ptr(lexer* lex)
 	lex->loc.col++;
 }
 
-static bool lexer_is_eof(lexer* lex)
+static bool lexer_is_eof(Lexer* lex)
 {
 	return lex->ptr >= lex->sz;
 }
 
-static void lexer_skip_whitespace(lexer* lex)
+static void lexer_skip_whitespace(Lexer* lex)
 {
 	while (isspace(lex->buffer[lex->ptr]))
 	{
@@ -71,7 +69,7 @@ static char get_escaped_char(char c)
 	}
 }
 
-static token lexer_get_sliteral(lexer* lex)
+static Token lexer_get_sliteral(Lexer* lex)
 {
 	int bufsz = 10;
 	char* str = malloc(bufsz);
@@ -119,14 +117,14 @@ static token lexer_get_sliteral(lexer* lex)
 	return TOKEN(SLITERAL, .str = str, .loc = lex->loc);
 }
 
-static void lexer_skip_comment(lexer* lex)
+static void lexer_skip_comment(Lexer* lex)
 {
 	char c;
 	while ((c = lex->buffer[lex->ptr]) != '\n')
 		lexer_increment_ptr(lex);
 }
 
-static token lexer_get_punct(lexer* lex)
+static Token lexer_get_punct(Lexer* lex)
 {
 	char c = lex->buffer[lex->ptr];
 
@@ -135,7 +133,7 @@ static token lexer_get_punct(lexer* lex)
 	case '"': return lexer_get_sliteral(lex);
 	case '#':
 		lexer_skip_comment(lex);
-		return lexer_get_token(lex);
+		return lexer_get_Token(lex);
 	case '[':
 		lexer_increment_ptr(lex);
 		return TOKEN(BEGIN_LIST, .loc = lex->loc);
@@ -172,7 +170,7 @@ static bool lexer_is_end_of_id(char c)
 	return false;
 }
 
-static token lexer_get_id(lexer* lex)
+static Token lexer_get_id(Lexer* lex)
 {
 	int bufsz = 10;
 	char* str = malloc(bufsz);
@@ -197,7 +195,7 @@ static token lexer_get_id(lexer* lex)
 	return TOKEN(ID, .str = str, .loc = lex->loc);
 }
 
-token lexer_get_token(lexer* lex)
+Token lexer_get_Token(Lexer* lex)
 {
 	lexer_skip_whitespace(lex);
 	if (lexer_is_eof(lex)) return TOKEN(EOF);
@@ -217,9 +215,9 @@ token lexer_get_token(lexer* lex)
 	return lexer_get_id(lex);
 }
 
-lexer lexer_create(const char* source)
+Lexer lexer_create(const char* source)
 {
-	lexer l = {0};
+	Lexer l = {0};
 
 	FILE* fp = fopen(source, "r");
 	if (!fp)
@@ -259,7 +257,7 @@ lexer lexer_create(const char* source)
 	return l;
 }
 
-char* view_token(token tok)
+char* view_Token(Token tok)
 {
 	switch (tok.kind)
 	{

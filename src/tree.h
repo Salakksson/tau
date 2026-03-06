@@ -3,53 +3,54 @@
 
 #include "lex.h"
 
-#include <stdlib.h>
+enum Expr_kind
+{
+	EXPR_VALUE,
+	EXPR_FUNCTION,
+	EXPR_IF_ELSE,
+	EXPR_WHILE,
+	EXPR_FOR,
+};
 
-typedef struct var var;
-typedef struct pmd pmd;
+struct Expr
+{
+	Expr_kind kind;
+}
+
+struct Expr_value : Expr;
+{
+
+}
+
+typedef struct Node Node;
 
 typedef enum {
-	VAR_NULL = 0,
-	VAR_ATOM,
-	VAR_LIST,
-	VAR_BLOCK,
-} var_kind;
-
-typedef enum {
-	BLOCK_PMD,
-	BLOCK_PAREN,
-	BLOCK_SHELL,
-	BLOCK_C,
-} block_kind;
+	NODE_NULL = 0,
+	NODE_ATOM,
+	NODE_BLOCK,
+	NODE_CONTROL_FLOW,
+} Node_kind;
 
 typedef enum {
 	ATOM_STRING,
 	ATOM_NUMBER,
 	ATOM_VAR,
-} atom_kind;
+} Atom_kind;
 
 typedef struct
 {
-	atom_kind kind;
+	Atom_kind kind;
 	union {
-		char* str;
+		std::string str;
 		ssize_t value;
 	};
-
-} var_atom;
-
-typedef struct
-{
-	var* arr;
-	size_t len;
-	size_t cap;
-} var_list;
+} Atom;
 
 typedef struct
 {
-	char* cmd;
-	var_list args;
-} statement;
+	std::string cmd;
+	std::vector<Value>;
+} Statement;
 
 typedef var (*c_func)(pmd*, var_list);
 
